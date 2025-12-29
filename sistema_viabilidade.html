@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-SEO Consultas | Sistema Inteligente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS for Excel Import -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.0/package/dist/xlsx.full.min.js"></script>
+    <!-- PDF.js for PDF Text Extraction (Basic) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
+
+    <style>
+        :root {
+            /* Palette Premium */
+            --primary-gradient: linear-gradient(135deg, #2b5cff 0%, #0036d1 100%);
+            --sidebar-gradient: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+            --card-gradient: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
+
+            --primary-color: #2b5cff;
+            --secondary-color: #8b9bb4;
+            --accent-color: #4318ff;
+
+            --bg-body: #f4f7fe;
+            --text-main: #1b2559;
+            --text-secondary: #a3aed0;
+
+            --success: #05cd99;
+            --warning: #ffb547;
+            --danger: #ee5d50;
+
+            --shadow-soft: 0px 18px 40px rgba(112, 144, 176, 0.12);
+            --shadow-card: 0px 4px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 290px;
+            height: 100%;
+            background: var(--sidebar-gradient);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #eef2f9;
+            transition: 0.3s;
+            z-index: 100;
+        }
+
+        .brand {
+            padding-bottom: 30px;
+            border-bottom: 1px solid #eef2f9;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-gradient);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(43, 92, 255, 0.3);
+        }
+
+        .brand-info h1 {
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.2;
+            color: var(--text-main);
+        }
+
+        .brand-info span {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-menu {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item {
+            padding: 14px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background-color: white;
+            color: var(--primary-color);
+            font-weight: 700;
+            box-shadow: var(--shadow-card);
+        }
+
+        .nav-item i {
+            width: 22px;
+            text-align: center;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .header-title h2 {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .header-title h1 {
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .btn-whatsapp {
+            background: #25d366;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            text-Decoration: none;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+            transition: 0.2s;
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+        }
+
+        /* --- VIEWS --- */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* --- CARDS & FORMS --- */
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 10px;
+        }
+
+        .input-group input,
+        .input-group select,
+        .input-group textarea {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #e0e5f2;
+            font-size: 14px;
+            color: var(--text-main);
+            outline: none;
+            transition: 0.2s;
+            background: transparent;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus,
+        .input-group textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(43, 92, 255, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 8px 20px rgba(43, 92, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-tab {
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            padding: 10px 20px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .btn-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        /* --- RESULTS --- */
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            border: 1px solid #eef2f9;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .result-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .result-item.best-deal {
+            border: 2px solid var(--success);
+            background: rgba(5, 205, 153, 0.02);
+        }
+
+        .bank-meta {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .bank-icon {
+            width: 50px;
+            height: 50px;
+            background: #f4f7fe;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+
+        .bank-details h4 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .bank-details p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .deal-badge {
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .deal-badge.success {
+            background: rgba(5, 205, 153, 0.1);
+            color: var(--success);
+        }
+
+        .deal-badge.danger {
+            background: rgba(238, 93, 80, 0.1);
+            color: var(--danger);
+        }
+
+        .commission-tag {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        /* --- ADMIN TABLE --- */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .admin-table th {
+            text-align: left;
+            padding: 15px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #eef2f9;
+        }
+
+        .admin-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eef2f9;
+            color: var(--text-main);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .admin-table tr:hover {
+            background-color: #f8faff;
+        }
+
+        .action-btn {
+            color: var(--danger);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* --- LOGIN MODAL --- */
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-soft);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        /* --- MOBILE --- */
+        .mobile-toggle {
+            display: none;
+            font-size: 24px;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                overflow-y: auto;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -100%;
+                height: 100vh;
+                width: 80%;
+                box-shadow: 20px 0 50px rgba(0, 0, 0, 0.1);
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .mobile-toggle {
+                display: block;
+            }
+
+            header {
+                gap: 15px;
+            }
+
+            .header-title {
+                display: none;
+            }
+
+            .main {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- OVERLAY MOBILE -->
+    <div id="overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 99; display: none;"
+        onclick="toggleMenu()"></div>
+
+    <!-- LOGIN OVERLAY -->
+    <div id="login-overlay" class="login-overlay">
+        <div class="login-card">
+            <div class="brand-logo" style="margin: 0 auto 20px auto; width: 64px; height: 64px; font-size: 32px;">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h2 style="margin-bottom: 20px;">Acesso Restrito</h2>
+            <div class="input-group" style="margin-bottom: 15px;">
+                <input type="text" id="loginUser" placeholder="Usuário">
+            </div>
+            <div class="input-group" style="margin-bottom: 25px;">
+                <input type="password" id="loginPass" placeholder="Senha">
+            </div>
+            <button class="btn-primary" onclick="attemptLogin()">Entrar</button>
+            <p style="margin-top: 15px; font-size: 12px; color: var(--text-secondary); cursor: pointer;"
+                onclick="closeLogin()">Cancelar</p>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="brand">
+            <div class="brand-logo"><i class="fa-solid fa-bolt"></i></div>
+            <div class="brand-info">
+                <h1>E-SEO<br>CONSULTAS</h1>
+                <span>Sistema v2.5</span>
+            </div>
+        </div>
+
+        <nav class="nav-menu">
+            <a class="nav-item active" onclick="switchView('simulation', this)">
+                <i class="fa-solid fa-calculator"></i> Simulação
+            </a>
+            <a class="nav-item" onclick="requestAdminAccess(this)">
+                <i class="fa-solid fa-sliders"></i> Regras & Bancos
+            </a>
+            <a class="nav-item" href="#">
+                <i class="fa-solid fa-file-contract"></i> Roteiros
+            </a>
+            <div style="flex:1"></div>
+            <a href="https://wa.me/558431902915" target="_blank" class="nav-item" style="color: var(--success);">
+                <i class="fa-brands fa-whatsapp"></i> Suporte
+            </a>
+        </nav>
+    </aside>
+
+    <!-- CONTENT -->
+    <main class="main">
+        <header>
+            <div class="mobile-toggle" onclick="toggleMenu()"><i class="fa-solid fa-bars"></i></div>
+            <div class="header-title">
+                <h2>Bem-vindo de volta</h2>
+                <h1 id="pageTitle">Nova Simulação</h1>
+            </div>
+            <a href="https://wa.me/558431902915" class="btn-whatsapp">
+                <i class="fa-brands fa-whatsapp"></i> <span
+                    style="display: none; @media(min-width:768px){display:inline}">Falar no Whats</span>
+            </a>
+        </header>
+
+        <!-- VIEW: SIMULATION -->
+        <div id="simulation-view" class="view-section active">
+            <div class="card">
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Saldo Devedor (R$)</label>
+                        <input type="text" id="simBalance" placeholder="0,00" onkeyup="maskCurrency(this)">
+                    </div>
+                    <div class="input-group">
+                        <label>Valor Parcela (R$)</label>
+                        <input type="text" id="simInstallment" placeholder="0,00" onkeyup="maskCurrency(this)">
+                    </div>
+                    <div class="input-group">
+                        <label>Taxa de Origem (%)</label>
+                        <input type="number" id="simRate" placeholder="Ex: 2.50" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label>Parcelas Pagas</label>
+                        <input type="number" id="simPaid" placeholder="Ex: 12">
+                    </div>
+                    <!-- New Fields for Better Validation -->
+                    <div class="input-group">
+                        <label>Sua Idade</label>
+                        <input type="number" id="simAge" placeholder="Ex: 45">
+                    </div>
+                    <div class="input-group">
+                        <label>Banco de Origem</label>
+                        <input type="text" id="simOriginBank" placeholder="Ex: Itaú">
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="runSimulation()">
+                    <i class="fa-solid fa-search"></i> Analisar Melhores Ofertas
+                </button>
+            </div>
+
+            <div id="results-container"></div>
+        </div>
+
+        <!-- VIEW: ADMIN -->
+        <div id="admin-view" class="view-section">
+
+            <div class="card" style="padding-bottom: 0; overflow: hidden;">
+                <div style="display: flex; gap: 20px; border-bottom: 1px solid #eef2f9; padding-bottom: 0;">
+                    <button class="btn-tab active" onclick="switchAdminTab('regras', this)">Regras Operacionais</button>
+                    <button class="btn-tab" onclick="switchAdminTab('fatores', this)">Fatores de Bancos (Troco)</button>
+                </div>
+            </div>
+
+            <!-- SUB-VIEW: REGRAS -->
+            <div id="tab-regras" class="admin-tab active">
+                <div class="card">
+                    <h3 style="margin-bottom: 20px;">Importar Regras (PDF/Excel)</h3>
+                    <!-- PDF Import -->
+                    <div
+                        style="background: #f8faff; padding: 15px; border-radius: 12px; margin-bottom: 25px; border: 1px dashed #ced4da;">
+                        <input type="file" id="fileUpload" accept=".xlsx, .xls, .pdf" style="margin-bottom: 10px;">
+                        <button class="btn-primary" style="width: auto; padding: 10px 20px; font-size: 12px;"
+                            onclick="processImport()">Processar Arquivo</button>
+
+                        <!-- Staging Area for Processed Text -->
+                        <div id="stagingArea" style="display:none; margin-top: 20px;">
+                            <h4 style="margin-bottom: 10px; color: var(--primary-color);">Simulação de Processamento
+                            </h4>
+                            <div id="stagingContainer"
+                                style="display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto;">
+                                <!-- Blocks here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manual Entry Form (Refined) -->
+                    <div id="manualEntryCard" class="card" style="border: 2px solid var(--primary-color);">
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 15px;">
+                            <h3 style="color: var(--primary-color)">Cadastro de Regra</h3>
+                            <div id="helperContext"
+                                style="display:none; padding:5px; background:var(--warning); border-radius:4px; font-size:10px;">
+                                Texto de apoio ativo</div>
+                        </div>
+
+                        <!-- Helper Text -->
+                        <div id="helperTextContent"
+                            style="display:none; background: #fffbe6; padding: 10px; border: 1px solid #ffe58f; border-radius: 8px; margin-bottom: 20px; font-size: 11px; white-space: pre-wrap; color: #444;">
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="input-group">
+                                <label>Banco</label>
+                                <input type="text" id="regBank" placeholder="Ex: C6">
+                            </div>
+                            <!-- Type hidden/default -->
+                            <input type="hidden" id="regType" value="Portabilidade">
+
+                            <div class="input-group">
+                                <label>Min. Pagas</label>
+                                <input type="number" id="regMinPaid" value="12">
+                            </div>
+                            <div class="input-group">
+                                <label>Taxa Teto (%)</label>
+                                <input type="number" id="regMaxRate" value="99.00" step="0.01">
+                            </div>
+
+                            <!-- NEW FIELDS -->
+                            <div class="input-group">
+                                <label>Idade Mín.</label>
+                                <input type="number" id="regMinAge" value="18">
+                            </div>
+                            <div class="input-group">
+                                <label>Idade Máx.</label>
+                                <input type="number" id="regMaxAge" value="74">
+                            </div>
+                            <div class="input-group">
+                                <label>Saldo Mín. (R$)</label>
+                                <input type="number" step="0.01" id="regMinBalance" value="1000">
+                            </div>
+                            <div class="input-group">
+                                <label>Parcela Mín. (R$)</label>
+                                <input type="number" step="0.01" id="regMinInst" value="50">
+                            </div>
+                            <div class="input-group">
+                                <label>Não Porta (Bancos)</label>
+                                <input type="text" id="regForbidden" placeholder="Ex: C6, Pan (Separar por vírgula)">
+                            </div>
+
+                            <!-- Commission (Manual) -->
+                            <div class="input-group" style="grid-column: span 2;">
+                                <label style="color: var(--primary-color);">Comissão (%) - PREENCHER MANUALMENTE</label>
+                                <input type="number" id="regComm" value="0.0" step="0.1"
+                                    style="border: 2px solid var(--primary-color); background: #f0f7ff;">
+                            </div>
+                            <div class="input-group" style="grid-column: span 2;">
+                                <label>Observações (Análise)</label>
+                                <textarea id="regObs" rows="2"></textarea>
+                            </div>
+
+                        </div>
+                        <button class="btn-primary" onclick="addRule()">Salvar e Confirmar</button>
+                    </div>
+
+                    <div class="card">
+                        <h3>Regras Cadastradas</h3>
+                        <div style="overflow-x: auto;">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Banco</th>
+                                        <th>Min (Pagas/Idade)</th>
+                                        <th>Mín (R$)</th>
+                                        <th>Não Porta</th>
+                                        <th>Comissão</th>
+                                        <th>Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rulesTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-VIEW: FATORES -->
+            <div id="tab-fatores" class="admin-tab" style="display: none;">
+                <div class="card">
+                    <h3 style="margin-bottom: 20px;">Cadastrar Fator de Banco (Diário)</h3>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Banco</label>
+                            <input type="text" id="facBank" placeholder="Ex: Inbursa">
+                        </div>
+                        <div class="input-group">
+                            <label>Fator / Coeficiente</label>
+                            <input type="number" id="facValue" placeholder="Ex: 0.02422" step="0.00001">
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="addFactor()">Salvar Fator</button>
+                </div>
+
+                <div class="card">
+                    <h3>Fatores Cadastrados</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Banco</th>
+                                    <th>Coeficiente (Fator)</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="factorsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // --- STATE & STORAGE ---
+        const defaultRules = [
+            {
+                id: 1, bank: "Inbursa", type: "Portabilidade", minPaid: 12, maxRate: 1.65,
+                minAge: 18, maxAge: 75, minBalance: 2000, minInst: 50, forbidden: "Original, Agibank",
+                obs: "", comm: 12.0
+            },
+
+        ];
+
+        const defaultFactors = [
+            { id: 1, bank: "Inbursa", value: 0.02350 },
+            { id: 2, bank: "Banco Master", value: 0.02500 }
+        ];
+
+        let rules = JSON.parse(localStorage.getItem('eseo_rules')) || defaultRules;
+        let factors = JSON.parse(localStorage.getItem('eseo_factors')) || defaultFactors;
+        let isAdmin = false;
+
+        function saveRules() { localStorage.setItem('eseo_rules', JSON.stringify(rules)); renderRulesTable(); }
+        function saveFactors() { localStorage.setItem('eseo_factors', JSON.stringify(factors)); renderFactorsTable(); }
+
+        // --- AUTH ---
+        function requestAdminAccess(el) {
+            if (isAdmin) { switchView('admin', el); }
+            else { document.getElementById('login-overlay').style.display = 'flex'; }
+        }
+
+        function attemptLogin() {
+            if (document.getElementById('loginUser').value === 'admin' && document.getElementById('loginPass').value === 'admin') {
+                isAdmin = true;
+                document.getElementById('login-overlay').style.display = 'none';
+                switchView('admin', document.querySelectorAll('.nav-item')[1]);
+            } else { alert('Credenciais inválidas.'); }
+        }
+        function closeLogin() { document.getElementById('login-overlay').style.display = 'none'; }
+
+        // --- NAVIGATION ---
+        function toggleMenu() { document.getElementById('sidebar').classList.toggle('active'); }
+
+        function switchView(viewId, el) {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId + '-view').classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (el) el.classList.add('active');
+            const titles = { 'simulation': 'Nova Simulação', 'admin': 'Gerenciar Regras' };
+            document.getElementById('pageTitle').innerText = titles[viewId];
+            document.getElementById('sidebar').classList.remove('active');
+        }
+
+        function switchAdminTab(tabName, el) {
+            document.querySelectorAll('.btn-tab').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            document.querySelectorAll('.admin-tab').forEach(t => t.style.display = 'none');
+            document.getElementById('tab-' + tabName).style.display = 'block';
+        }
+
+        // --- SIMULATION ENGINE ---
+        function runSimulation() {
+            const rawBalance = document.getElementById('simBalance').value;
+            const balance = parseFloat(rawBalance.replace(/\./g, '').replace(',', '.')) || 0;
+            const rawInstallment = document.getElementById('simInstallment').value;
+            const installment = parseFloat(rawInstallment.replace(/\./g, '').replace(',', '.')) || 0;
+            const rate = parseFloat(document.getElementById('simRate').value) || 0;
+            const paid = parseInt(document.getElementById('simPaid').value) || 0;
+            const age = parseInt(document.getElementById('simAge').value) || 0;
+            const origin = document.getElementById('simOriginBank').value || "";
+
+            if (balance === 0 || rate === 0) return alert("Preencha os dados básicos.");
+
+            const resultsContainer = document.getElementById('results-container');
+            resultsContainer.innerHTML = '<h3 style="margin-bottom:20px">Melhores Oportunidades</h3>';
+
+            const opportunities = rules.map(rule => {
+                let isViable = true;
+                let reasons = [];
+
+                // Basic
+                if (paid < rule.minPaid) { isViable = false; reasons.push(`Min. Pagas: ${rule.minPaid}`); }
+                if (rule.maxRate < 20 && rate > rule.maxRate) { /* Skip rate ceiling for now or simplified */ }
+
+                // Advanced Granular
+                if (age > 0 && (age < rule.minAge || age > rule.maxAge)) { isViable = false; reasons.push(`Idade (${rule.minAge}-${rule.maxAge})`); }
+                if (balance < rule.minBalance) { isViable = false; reasons.push(`Saldo Mín: ${rule.minBalance}`); }
+                if (installment < rule.minInst) { isViable = false; reasons.push(`Parcela Mín: ${rule.minInst}`); }
+
+                if (origin && rule.forbidden && rule.forbidden.toLowerCase().includes(origin.toLowerCase())) {
+                    isViable = false; reasons.push(`Não porta de ${origin}`);
+                }
+
+                // Calc
+                const estimatedComm = (balance * (rule.comm / 100));
+
+                // Find Factor
+                const bankFactorObj = factors.find(f => f.bank.toLowerCase().includes(rule.bank.toLowerCase()) || rule.bank.toLowerCase().includes(f.bank.toLowerCase()));
+                let estimatedTroco = 0;
+                let factorUsed = 0;
+                if (isViable && bankFactorObj && installment > 0) {
+                    factorUsed = bankFactorObj.value;
+                    const financedAmount = installment / factorUsed;
+                    estimatedTroco = financedAmount - balance;
+                }
+                if (estimatedTroco < 0) estimatedTroco = 0;
+
+                return { ...rule, isViable, reasons, estimatedComm, estimatedTroco, factorUsed };
+            });
+
+            opportunities.sort((a, b) => {
+                if (a.isViable !== b.isViable) return a.isViable ? -1 : 1;
+                return b.estimatedComm - a.estimatedComm;
+            });
+
+            opportunities.forEach((op, index) => {
+                const isBest = index === 0 && op.isViable;
+                const statusClass = op.isViable ? 'success' : 'danger';
+                const statusText = op.isViable ? 'VIÁVEL' : 'INVIÁVEL';
+                const commValue = op.estimatedComm.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+                const trocoValue = op.estimatedTroco > 0 ? op.estimatedTroco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : '---';
+
+                const html = `
+                <div class="result-item ${isBest ? 'best-deal' : ''}">
+                    ${isBest ? '<div class="commission-tag"><i class="fa-solid fa-crown"></i> Top Oferta</div>' : ''}
+                    <div class="bank-meta">
+                        <div class="bank-icon"><i class="fa-solid fa-building-columns"></i></div>
+                        <div class="bank-details">
+                            <h4>${op.bank}</h4>
+                            <p>Idade: ${op.minAge}-${op.maxAge} • Saldo Mín: ${op.minBalance}</p>
+                            ${op.obs ? `<p style="font-style:italic; font-size:11px; margin-top:2px;">Obs: ${op.obs}</p>` : ''}
+                        </div>
+                    </div>
+                    <div style="text-align: right">
+                        <div style="font-size: 14px; font-weight: 700; color: var(--success); margin-bottom: 2px;">Troco: ${trocoValue}</div>
+                         <div style="font-size: 10px; color: var(--text-secondary); margin-bottom: 5px;">(Fat: ${op.factorUsed || 'N/A'})</div>
+                        <div style="font-size: 18px; font-weight: 800; color: var(--primary-color)">${op.comm}%</div>
+                        <div style="font-size: 11px; color: var(--text-secondary); margin-bottom: 5px;">Comissão: ${commValue}</div>
+                        <span class="deal-badge ${statusClass}">${statusText}</span>
+                        ${!op.isViable ? `<div style="font-size:10px; color:var(--danger); margin-top:2px;">${op.reasons.join(', ')}</div>` : ''}
+                    </div>
+                </div>`;
+                resultsContainer.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        // --- ADMIN: RULES ---
+        function renderRulesTable() {
+            const tbody = document.getElementById('rulesTableBody');
+            tbody.innerHTML = '';
+            rules.forEach((r, idx) => {
+                tbody.innerHTML += `
+                <tr>
+                    <td>${r.bank}</td>
+                    <td>${r.minPaid} / ${r.minAge} anos</td>
+                    <td>R$ ${r.minBalance}</td>
+                    <td>${r.forbidden || '-'}</td>
+                    <td>${r.comm}%</td>
+                    <td><i class="fa-solid fa-trash action-btn" onclick="deleteRule(${idx})"></i></td>
+                </tr>`;
+            });
+        }
+
+        function addRule() {
+            const newRule = {
+                id: Date.now(),
+                bank: document.getElementById('regBank').value,
+                type: 'Portabilidade',
+                minPaid: parseInt(document.getElementById('regMinPaid').value),
+                maxRate: parseFloat(document.getElementById('regMaxRate').value),
+                minAge: parseInt(document.getElementById('regMinAge').value),
+                maxAge: parseInt(document.getElementById('regMaxAge').value),
+                minBalance: parseFloat(document.getElementById('regMinBalance').value),
+                minInst: parseFloat(document.getElementById('regMinInst').value),
+                forbidden: document.getElementById('regForbidden').value,
+                obs: document.getElementById('regObs').value,
+                comm: parseFloat(document.getElementById('regComm').value)
+            };
+            if (!newRule.bank) return alert('Banco obrigatório');
+            rules.push(newRule);
+            saveRules();
+            alert('Regra Salva');
+            // Clear crucial
+            document.getElementById('regBank').value = '';
+            document.getElementById('regComm').value = '0.0';
+        }
+        function deleteRule(idx) { if (confirm('Apagar?')) { rules.splice(idx, 1); saveRules(); } }
+
+        // --- ADMIN: FACTORS ---
+        function renderFactorsTable() {
+            const tbody = document.getElementById('factorsTableBody');
+            tbody.innerHTML = '';
+            factors.forEach((f, idx) => {
+                tbody.innerHTML += `<tr><td>${f.bank}</td><td>${f.value}</td><td><i class="fa-solid fa-trash action-btn" onclick="deleteFactor(${idx})"></i></td></tr>`;
+            });
+        }
+        function addFactor() {
+            factors.push({ id: Date.now(), bank: document.getElementById('facBank').value, value: parseFloat(document.getElementById('facValue').value) });
+            saveFactors(); alert('Fator Salvo');
+        }
+        function deleteFactor(idx) { if (confirm('Apagar?')) { factors.splice(idx, 1); saveFactors(); } }
+
+        // --- SMART IMPORT ---
+        const knownBanks = ["Inbursa", "Banco Master", "Master", "C6", "C6 Bank", "Pan", "Banco Pan", "Daycoval", "Sabemi", "Facta", "Ole", "Olé", "Bmg", "Itaú", "Itau", "Bradesco", "Santander", "Parana", "Paraná", "Safra", "Mercantil", "Banrisul"];
+
+        function processImport() {
+            const input = document.getElementById('fileUpload');
+            if (!input.files || input.files.length === 0) return alert('Selecione arquivo');
+            const file = input.files[0];
+            const name = file.name.toLowerCase();
+
+            if (name.endsWith('.pdf')) {
+                const reader = new FileReader();
+                reader.onload = async function (e) {
+                    try {
+                        const loadingTask = pdfjsLib.getDocument(new Uint8Array(e.target.result));
+                        const pdf = await loadingTask.promise;
+                        let txt = "";
+                        for (let i = 1; i <= pdf.numPages; i++) {
+                            const p = await pdf.getPage(i);
+                            const c = await p.getTextContent();
+                            txt += c.items.map(s => s.str).join(' ') + "\n";
+                        }
+                        renderStagingArea(txt);
+                        alert("PDF Analisado. Veja os blocos abaixo.");
+                    } catch (err) { alert("Erro PDF: " + err.message); }
+                };
+                reader.readAsArrayBuffer(file);
+            } else { alert("Apenas PDF nesta versão refinada."); }
+        }
+
+        function renderStagingArea(fullText) {
+            const container = document.getElementById('stagingContainer');
+            container.innerHTML = '';
+            document.getElementById('stagingArea').style.display = 'block';
+
+            // Logic to split by known banks
+            let groups = [];
+            let currentGroup = { bank: 'Geral', lines: [] };
+            const lines = fullText.split('\n');
+
+            lines.forEach(line => {
+                const clean = line.trim();
+                let foundBank = knownBanks.find(b => clean.toLowerCase().includes(b.toLowerCase()));
+                if (foundBank) {
+                    if (currentGroup.lines.length > 0) groups.push(currentGroup);
+                    currentGroup = { bank: foundBank, lines: [clean] };
+                } else {
+                    currentGroup.lines.push(clean);
+                }
+            });
+            if (currentGroup.lines.length > 0) groups.push(currentGroup);
+
+            groups.forEach(g => {
+                const blockText = g.lines.join('\n');
+                const html = `
+                <div style="background: white; border: 1px solid #eef2f9; padding: 10px; border-radius: 8px; display:flex; justify-content:space-between; align-items:center;">
+                    <div style="flex:1">
+                        <h5 style="font-size:13px; font-weight:700;">${g.bank}</h5>
+                        <p style="font-size:10px; color:#888;">${blockText.substring(0, 80)}...</p>
+                    </div>
+                    <button class="btn-primary" style="width:auto; padding:5px 10px; font-size:10px;" onclick='useBlock("${g.bank}", ${JSON.stringify(blockText)})'>Processar</button>
+                </div>`;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        function useBlock(bank, text) {
+            document.getElementById('regBank').value = bank === 'Geral' ? '' : bank;
+            document.getElementById('helperTextContent').style.display = 'block';
+            document.getElementById('helperTextContent').innerText = text;
+
+            // --- SMART PARSE LOGIC ---
+            // 1. Pagas
+            const paidMatch = text.match(/(\d{1,2})\s*pagas/i);
+            if (paidMatch) document.getElementById('regMinPaid').value = paidMatch[1];
+
+            // 2. Idade (e.g. 18 a 70, ou até 75 anos)
+            const ageMatch = text.match(/(\d{2})\s*a\s*(\d{2})/i);
+            if (ageMatch) {
+                document.getElementById('regMinAge').value = ageMatch[1];
+                document.getElementById('regMaxAge').value = ageMatch[2];
+            }
+
+            // 3. Saldo Mínimo (R$ 1.000,00)
+            const balMatch = text.match(/sald[oa]\s*\w*\s*R\$\s*([\d.,]+)/i);
+            if (balMatch) {
+                let v = parseFloat(balMatch[1].replace('.', '').replace(',', '.'));
+                if (!isNaN(v)) document.getElementById('regMinBalance').value = v;
+            }
+
+            // 4. Parcela Mínima
+            const instMatch = text.match(/parcela\s*\w*\s*R\$\s*([\d.,]+)/i);
+            if (instMatch) {
+                let v = parseFloat(instMatch[1].replace('.', '').replace(',', '.'));
+                if (!isNaN(v)) document.getElementById('regMinInst').value = v;
+            }
+
+            // 5. Forbidden
+            if (text.toLowerCase().includes("não porta") || text.toLowerCase().includes("recusa")) {
+                // Try to grab bank names nearby?
+                // Simple: Just flag it in Obs for manual review
+                document.getElementById('regObs').value += " [ALERTA: Possível restrição de bancos. Verifique texto.]";
+            }
+
+            // Scroll
+            document.getElementById('manualEntryCard').scrollIntoView();
+        }
+
+        function maskCurrency(input) {
+            let value = input.value.replace(/\D/g, "");
+            value = (value / 100).toFixed(2) + "";
+            value = value.replace(".", ",");
+            value = value.replace(/(\d)(?=(\d{3})+(?!\d))/g, "$1.");
+            input.value = value;
+        }
+
+        // Init
+        renderRulesTable();
+        renderFactorsTable();
+    </script>
+</body>
+
+</html>
